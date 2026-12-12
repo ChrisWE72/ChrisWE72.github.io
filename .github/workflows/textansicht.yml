@@ -1,0 +1,31 @@
+name: Textansicht aktualisieren
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - scripts/build-text.cjs
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: textansicht-main
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-text.cjs
+      - name: Textansicht bei Änderungen speichern
+        run: |
+          if ! git diff --quiet -- text.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add text.html
+            git commit -m "Update text view"
+            git push
+          fi
